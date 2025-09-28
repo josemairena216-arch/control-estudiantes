@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gestor de Notas</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0; padding: 0;
+        background-color: #0D47A1;
+    }
+    #login-container {
+        max-width: 320px; margin: 80px auto; padding: 20px;
+        background: white; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; color: #0D47A1; }
+    label { display: block; margin-top: 10px; }
+    input { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    button {
+        margin-top: 10px; padding: 8px 12px; border: none;
+        background-color: #0D47A1; color: white; border-radius: 4px;
+        cursor: pointer;
+        width: 100%;
+    }
+    button:hover { background-color: #1565C0; }
+    #login-error { color:red; display:none; margin-top:10px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div id="login-container">
+    <h2>Iniciar Sesión</h2>
+    <label>Usuario o Carnet:</label>
+    <input type="text" id="login-user" />
+    <label>Contraseña:</label>
+    <input type="password" id="login-pass" />
+    <button onclick="login()">Entrar</button>
+    <p id="login-error">Usuario o contraseña incorrectos</p>
+</div>
+
+<script>
+function login() {
+    const user = document.getElementById("login-user").value.trim();
+    const pass = document.getElementById("login-pass").value.trim();
+
+    if(!user || !pass) {
+        document.getElementById("login-error").textContent = "Introduce usuario y contraseña";
+        document.getElementById("login-error").style.display = "block";
+        return;
+    }
+
+    // Llamada a login.php
+    const data = new URLSearchParams();
+    data.append('usuario', user);
+    data.append('password', pass);
+
+    fetch('login.php', {
+        method: 'POST',
+        body: data,
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+    })
+    .then(res => res.json())
+    .then(resp => {
+        if(resp.success) {
+            window.location.href = 'classes.php';
+        } else {
+            document.getElementById("login-error").textContent = "Usuario o contraseña incorrectos";
+            document.getElementById("login-error").style.display = "block";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("login-error").textContent = "Error de conexión con el servidor";
+        document.getElementById("login-error").style.display = "block";
+    });
+}
+</script>
+</body>
+</html>
